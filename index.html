@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon Business</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --primary: #ff6b35;
+      --primary-dark: #e55a2b;
+      --secondary: #ff4081;
+      --dark: #0f172a;
+      --darker: #020617;
+      --light: #f8fafc;
+      --gray: #334155;
+    }
+    
+    body { 
+      background-color: var(--darker); 
+      color: var(--light);
+      font-family: 'Inter', sans-serif;
+      transition: all 0.3s ease;
+    }
+    
+    .glass-effect {
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    }
+    
+    .gradient-text {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .fade-in { 
+      opacity: 0; 
+      transform: translateY(20px); 
+      transition: opacity 0.8s ease-out, transform 0.8s ease-out; 
+    }
+    
+    .fade-in.visible { 
+      opacity: 1; 
+      transform: translateY(0); 
+    }
+    
+    .service-card { 
+      background: var(--dark); 
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+      cursor: pointer; 
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      z-index: 0;
+    }
+    
+    .service-card:hover { 
+      transform: translateY(-10px) scale(1.03); 
+      box-shadow: 0 20px 40px rgba(255, 107, 53, 0.4);
+    }
+    
+    .service-card:hover::before {
+      opacity: 1;
+    }
+    
+    .service-card > * {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .service-card:hover h4,
+    .service-card:hover p,
+    .service-card:hover .service-icon {
+      color: white;
+    }
+    
+    .service-icon {
+      color: var(--primary);
+      transition: all 0.4s ease;
+    }
+    
+    input, textarea { 
+      background-color: rgba(15, 23, 42, 0.7); 
+      color: var(--light); 
+      border-color: var(--gray); 
+      transition: all 0.3s ease;
+    }
+    
+    input:focus, textarea:focus { 
+      border-color: var(--primary); 
+      box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.3);
+    }
+    
+    button { 
+      transition: all 0.3s; 
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(255, 107, 53, 0.4);
+    }
+    
+    .pulse {
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    
+    .floating {
+      animation: floating 3s ease-in-out infinite;
+    }
+    
+    @keyframes floating {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+    
+    .header-shadow {
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+    
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    
+    .card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(255, 107, 53, 0.3);
+    }
+    
+    /* Styles pour le profil */
+    .profile-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      object-fit: cover;
+    }
+    
+    .profile-avatar:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.3);
+    }
+    
+    .profile-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 10px;
+      background: var(--dark);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      min-width: 250px;
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: all 0.3s ease;
+    }
+    
+    .profile-dropdown.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    
+    .profile-info {
+      padding: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .profile-actions {
+      padding: 10px;
+    }
+    
+    .profile-action-btn {
+      width: 100%;
+      padding: 10px 15px;
+      text-align: left;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+    
+    .profile-action-btn:hover {
+      background: rgba(255, 107, 53, 0.1);
+    }
+    
+    /* Styles pour l'upload de photo */
+    .photo-upload-container {
+      position: relative;
+      display: inline-block;
+      cursor: pointer;
+    }
+    
+    .photo-preview {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--primary);
+      background: var(--dark);
+    }
+    
+    .upload-overlay {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background: var(--primary);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--dark);
+    }
+    
+    .hidden-input {
+      display: none;
+    }
+    
+    /* Styles pour les paramètres */
+    .settings-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 107, 53, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid rgba(255, 107, 53, 0.2);
+    }
+    
+    .settings-icon:hover {
+      background: rgba(255, 107, 53, 0.2);
+      transform: scale(1.05) rotate(30deg);
+    }
+    
+    .settings-panel {
+      position: fixed;
+      top: 0;
+      right: -400px;
+      width: 380px;
+      height: 100vh;
+      background: var(--dark);
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.3);
+      z-index: 1000;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow-y: auto;
+    }
+    
+    .settings-panel.active {
+      right: 0;
+    }
+    
+    .settings-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 999;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .settings-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .theme-option {
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 3px solid transparent;
+    }
+    
+    .theme-option:hover {
+      transform: scale(1.05);
+    }
+    
+    .theme-option.active {
+      border-color: var(--primary);
+    }
+    
+    .color-option {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 3px solid transparent;
+    }
+    
+    .color-option:hover {
+      transform: scale(1.1);
+    }
+    
+    .color-option.active {
+      border-color: white;
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+    
+    /* Thèmes personnalisés - COULEURS VIVES */
+    .theme-default {
+      --primary: #ff6b35;
+      --primary-dark: #e55a2b;
+      --secondary: #ff4081;
+    }
+    
+    .theme-neon {
+      --primary: #00ff88;
+      --primary-dark: #00cc6a;
+      --secondary: #00f7ff;
+    }
+    
+    .theme-electric {
+      --primary: #ff00ff;
+      --primary-dark: #cc00cc;
+      --secondary: #00ffff;
+    }
+    
+    .theme-sunset {
+      --primary: #ff6b35;
+      --primary-dark: #e55a2b;
+      --secondary: #ff1493;
+    }
+    
+    .theme-ocean {
+      --primary: #00b4d8;
+      --primary-dark: #0096c7;
+      --secondary: #0077b6;
+    }
+    
+    .theme-forest {
+      --primary: #38b000;
+      --primary-dark: #2d9200;
+      --secondary: #70e000;
+    }
+    
+    .theme-royal {
+      --primary: #7209b7;
+      --primary-dark: #5a0892;
+      --secondary: #4361ee;
+    }
+    
+    .theme-gold {
+      --primary: #ffd700;
+      --primary-dark: #e6c200;
+      --secondary: #ff6b35;
+    }
+    
+    .theme-lava {
+      --primary: #ff0000;
+      --primary-dark: #cc0000;
+      --secondary: #ff6b35;
+    }
+    
+    .theme-berry {
+      --primary: #ff006e;
+      --primary-dark: #cc0058;
+      --secondary: #8338ec;
+    }
+    
+    .theme-cyber {
+      --primary: #00ffea;
+      --primary-dark: #00ccc2;
+      --secondary: #ff00ff;
+    }
+    
+    .theme-tropical {
+      --primary: #ff0055;
+      --primary-dark: #cc0044;
+      --secondary: #00ffaa;
+    }
+    
+    .theme-galaxy {
+      --primary: #9d4edd;
+      --primary-dark: #7b2cbf;
+      --secondary: #ff6d00;
+    }
+    
+    .theme-candy {
+      --primary: #ff0080;
+      --primary-dark: #cc0066;
+      --secondary: #00ffcc;
+    }
+    
+    .theme-sunshine {
+      --primary: #ffcc00;
+      --primary-dark: #e6b800;
+      --secondary: #ff6b35;
+    }
+    
+    .theme-mint {
+      --primary: #00ffaa;
+      --primary-dark: #00cc88;
+      --secondary: #00ccff;
+    }
+    
+    .theme-dragon {
+      --primary: #ff0000;
+      --primary-dark: #cc0000;
+      --secondary: #ffcc00;
+    }
+    
+    .theme-ice {
+      --primary: #00ffff;
+      --primary-dark: #00cccc;
+      --secondary: #0080ff;
+    }
+    
+    /* Styles spéciaux pour chaque thème */
+    .theme-neon .service-card:hover {
+      box-shadow: 0 20px 40px rgba(0, 255, 136, 0.4);
+    }
+    
+    .theme-electric .service-card:hover {
+      box-shadow: 0 20px 40px rgba(255, 0, 255, 0.4);
+    }
+    
+    .theme-cyber .service-card {
+      border: 1px solid rgba(0, 255, 234, 0.2);
+    }
+    
+    .theme-cyber .service-card:hover {
+      box-shadow: 0 20px 40px rgba(0, 255, 234, 0.4);
+    }
+    
+    .theme-galaxy .service-card {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    }
+    
+    .theme-candy .service-card:hover {
+      box-shadow: 0 20px 40px rgba(255, 0, 128, 0.4);
+    }
+  </style>
+</head>
+<body class="bg-darker text-light theme-default">
+
+<!-- Header -->
+<header class="flex items-center justify-between p-6 glass-effect header-shadow sticky top-0 z-50">
+  <div class="flex items-center">
+    <div class="w-10 h-10 rounded-full gradient-bg flex items-center justify-center mr-3">
+      <i data-lucide="trending-up" class="text-white w-5 h-5"></i>
+    </div>
+    <h1 class="text-2xl font-bold gradient-text">MonBusiness</h1>
+  </div>
+  
+  <nav class="space-x-6 hidden md:flex">
+    <a href="#home" class="hover:text-indigo-400 transition-colors duration-300 font-medium">Accueil</a>
+    <button id="aboutBtn" class="hover:text-indigo-400 transition-colors duration-300 font-medium">À propos</button>
+    <a href="#services" class="hover:text-indigo-400 transition-colors duration-300 font-medium">Services</a>
+    <button id="contactBtn" class="hover:text-indigo-400 transition-colors duration-300 font-medium">Contact</button>
+  </nav>
+  
+  <div class="flex items-center gap-4">
+    <!-- Icône Paramètres -->
+    <div class="settings-icon" id="settingsIcon">
+      <i data-lucide="settings" class="w-5 h-5"></i>
+    </div>
+    
+    <div id="soldeDisplay" class="hidden font-bold text-green-400 bg-green-900/20 px-3 py-1 rounded-full">
+      <i data-lucide="dollar-sign" class="w-4 h-4 inline mr-1"></i>
+      Solde: <span id="soldeValue">0</span> f
+    </div>
+    
+    <!-- Avatar du profil -->
+    <div class="relative">
+      <div id="profileAvatar" class="profile-avatar hidden">
+        <!-- La photo de profil sera affichée ici -->
+      </div>
+      
+      <!-- Menu déroulant du profil -->
+      <div id="profileDropdown" class="profile-dropdown">
+        <div class="profile-info">
+          <div class="flex items-center gap-3 mb-3">
+            <div id="profileImage" class="w-12 h-12 rounded-full gradient-bg flex items-center justify-center overflow-hidden">
+              <!-- Photo dans le menu -->
+            </div>
+            <div>
+              <h3 id="profileName" class="font-bold text-white"></h3>
+              <p id="profilePhone" class="text-sm text-gray-400"></p>
+            </div>
+          </div>
+          <div class="text-sm">
+            <p class="text-gray-300"><span class="font-medium">Email:</span> <span id="profileEmail">Non renseigné</span></p>
+          </div>
+        </div>
+        <div class="profile-actions">
+          <button class="profile-action-btn flex items-center gap-2 text-indigo-400" id="changePhotoBtn">
+            <i data-lucide="camera" class="w-4 h-4"></i>
+            Changer la photo
+          </button>
+          <button class="profile-action-btn flex items-center gap-2 text-red-400 mt-2" id="logoutBtn">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            Déconnexion
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Panel des paramètres -->
+<div class="settings-overlay" id="settingsOverlay"></div>
+<div class="settings-panel" id="settingsPanel">
+  <div class="p-6">
+    <div class="flex items-center justify-between mb-8">
+      <h2 class="text-2xl font-bold gradient-text">Personnalisation</h2>
+      <button id="closeSettings" class="settings-icon">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+    
+    <!-- Thèmes de couleurs VIVES -->
+    <div class="mb-8">
+      <h3 class="text-lg font-semibold mb-4">🎨 Thèmes Vibrants</h3>
+      <div class="grid grid-cols-4 gap-3">
+        <div class="theme-option active" data-theme="default" style="background: linear-gradient(135deg, #ff6b35 0%, #ff4081 100%);" title="Orange Vibrant"></div>
+        <div class="theme-option" data-theme="neon" style="background: linear-gradient(135deg, #00ff88 0%, #00f7ff 100%);" title="Néon Vert"></div>
+        <div class="theme-option" data-theme="electric" style="background: linear-gradient(135deg, #ff00ff 0%, #00ffff 100%);" title="Électrique"></div>
+        <div class="theme-option" data-theme="sunset" style="background: linear-gradient(135deg, #ff6b35 0%, #ff1493 100%);" title="Sunset"></div>
+        <div class="theme-option" data-theme="ocean" style="background: linear-gradient(135deg, #00b4d8 0%, #0077b6 100%);" title="Océan"></div>
+        <div class="theme-option" data-theme="forest" style="background: linear-gradient(135deg, #38b000 0%, #70e000 100%);" title="Forêt"></div>
+        <div class="theme-option" data-theme="royal" style="background: linear-gradient(135deg, #7209b7 0%, #4361ee 100%);" title="Royal"></div>
+        <div class="theme-option" data-theme="gold" style="background: linear-gradient(135deg, #ffd700 0%, #ff6b35 100%);" title="Or"></div>
+        <div class="theme-option" data-theme="lava" style="background: linear-gradient(135deg, #ff0000 0%, #ff6b35 100%);" title="Lave"></div>
+        <div class="theme-option" data-theme="berry" style="background: linear-gradient(135deg, #ff006e 0%, #8338ec 100%);" title="Berry"></div>
+        <div class="theme-option" data-theme="cyber" style="background: linear-gradient(135deg, #00ffea 0%, #ff00ff 100%);" title="Cyber"></div>
+        <div class="theme-option" data-theme="tropical" style="background: linear-gradient(135deg, #ff0055 0%, #00ffaa 100%);" title="Tropical"></div>
+        <div class="theme-option" data-theme="galaxy" style="background: linear-gradient(135deg, #9d4edd 0%, #ff6d00 100%);" title="Galaxie"></div>
+        <div class="theme-option" data-theme="candy" style="background: linear-gradient(135deg, #ff0080 0%, #00ffcc 100%);" title="Bonbon"></div>
+        <div class="theme-option" data-theme="sunshine" style="background: linear-gradient(135deg, #ffcc00 0%, #ff6b35 100%);" title="Soleil"></div>
+        <div class="theme-option" data-theme="mint" style="background: linear-gradient(135deg, #00ffaa 0%, #00ccff 100%);" title="Menthe"></div>
+        <div class="theme-option" data-theme="dragon" style="background: linear-gradient(135deg, #ff0000 0%, #ffcc00 100%);" title="Dragon"></div>
+        <div class="theme-option" data-theme="ice" style="background: linear-gradient(135deg, #00ffff 0%, #0080ff 100%);" title="Glace"></div>
+      </div>
+    </div>
+    
+    <!-- Options d'affichage -->
+    <div class="mb-8">
+      <h3 class="text-lg font-semibold mb-4">⚡ Effets Visuels</h3>
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <span>Mode sombre</span>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="darkModeToggle" class="sr-only peer" checked>
+            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+          </label>
+        </div>
+        
+        <div class="flex items-center justify-between">
+          <span>Animations fluides</span>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="animationsToggle" class="sr-only peer" checked>
+            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+          </label>
+        </div>
+        
+        <div class="flex items-center justify-between">
+          <span>Effets de brillance</span>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="glassEffectToggle" class="sr-only peer" checked>
+            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+          </label>
+        </div>
+        
+        <div class="flex items-center justify-between">
+          <span>Ombres colorées</span>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="colorShadowsToggle" class="sr-only peer" checked>
+            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+          </label>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Personnalisation avancée -->
+    <div class="mb-8">
+      <h3 class="text-lg font-semibold mb-4">🎛️ Personnalisation Avancée</h3>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium mb-2">Taille des polices</label>
+          <select id="fontSize" class="w-full bg-dark border border-gray-700 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="small">Petite</option>
+            <option value="medium" selected>Moyenne</option>
+            <option value="large">Grande</option>
+            <option value="xlarge">Très grande</option>
+          </select>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium mb-2">Style des cartes</label>
+          <select id="cardStyle" class="w-full bg-dark border border-gray-700 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="default" selected>Défaut</option>
+            <option value="flat">Plat</option>
+            <option value="bordered">Bordures colorées</option>
+            <option value="glow">Effet lumineux</option>
+          </select>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-medium mb-2">Intensité des couleurs</label>
+          <select id="colorIntensity" class="w-full bg-dark border border-gray-700 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="normal">Normale</option>
+            <option value="vivid" selected>Vive</option>
+            <option value="neon">Néon</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Boutons d'action -->
+    <div class="flex gap-3">
+      <button id="resetSettings" class="flex-1 border border-gray-700 text-gray-300 rounded-xl px-4 py-3 hover:bg-gray-800 transition-colors">
+        🔄 Réinitialiser
+      </button>
+      <button id="applySettings" class="flex-1 btn-primary text-white rounded-xl px-4 py-3 font-bold">
+        💫 Appliquer
+      </button>
+    </div>
+    
+    <!-- Aperçu en temps réel -->
+    <div class="mt-8 p-4 bg-dark/50 rounded-xl">
+      <h4 class="font-semibold mb-3">👁️ Aperçu instantané</h4>
+      <div class="flex items-center gap-3 text-sm">
+        <div class="w-8 h-8 rounded-full gradient-bg"></div>
+        <div>
+          <div class="font-medium gradient-text">MonBusiness</div>
+          <div class="text-gray-400">Votre design personnalisé</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hero / Formulaire -->
+<section id="home" class="py-20 relative overflow-hidden">
+  <div class="absolute inset-0 gradient-bg opacity-10"></div>
+  <div class="absolute top-10 left-10 w-20 h-20 bg-indigo-500 rounded-full filter blur-xl opacity-20"></div>
+  <div class="absolute bottom-10 right-10 w-32 h-32 bg-purple-500 rounded-full filter blur-xl opacity-20"></div>
+  
+  <div class="max-w-6xl mx-auto px-4 relative z-10">
+    <div class="text-center mb-16">
+      <h2 class="text-5xl font-bold mb-6">Suivez votre réussite avec nous <span class="floating inline-block">🚀</span></h2>
+      <p class="text-xl max-w-2xl mx-auto font-medium text-gray-300">
+        Faites notre éducation et organisez votre réussite financière
+      </p>
+    </div>
+    
+    <div class="flex flex-col lg:flex-row items-center justify-between gap-12">
+      <div class="lg:w-1/2">
+        <div class="glass-effect p-8 rounded-2xl shadow-xl">
+          <h3 class="text-2xl font-bold mb-6 text-center">Commencez votre parcours</h3>
+          <form id="userForm" class="space-y-5">
+            <!-- Upload de photo -->
+            <div class="flex justify-center mb-4">
+              <div class="photo-upload-container" id="photoUploadContainer">
+                <div id="photoPreview" class="photo-preview flex items-center justify-center bg-dark">
+                  <i data-lucide="user" class="w-8 h-8 text-gray-400"></i>
+                </div>
+                <div class="upload-overlay">
+                  <i data-lucide="camera" class="w-3 h-3 text-white"></i>
+                </div>
+                <input type="file" id="photoInput" accept="image/*" class="hidden-input">
+              </div>
+            </div>
+            
+            <div>
+              <label for="firstName" class="block text-sm font-medium mb-2">Prénom</label>
+              <input type="text" id="firstName" placeholder="Votre prénom" required 
+                     class="w-full border border-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+              <label for="lastName" class="block text-sm font-medium mb-2">Nom</label>
+              <input type="text" id="lastName" placeholder="Votre nom" required 
+                     class="w-full border border-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+              <label for="phone" class="block text-sm font-medium mb-2">Numéro de téléphone</label>
+              <input type="text" id="phone" placeholder="Votre numéro" required 
+                     class="w-full border border-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+              <label for="email" class="block text-sm font-medium mb-2">Email (optionnel)</label>
+              <input type="email" id="email" placeholder="Votre email" 
+                     class="w-full border border-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <button type="submit" class="btn-primary text-white rounded-xl px-6 py-3 w-full font-bold mt-4">
+              Commencer l'aventure
+            </button>
+          </form>
+        </div>
+      </div>
+      
+      <div class="lg:w-1/2">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="bg-dark p-4 rounded-xl card-hover">
+            <i data-lucide="bar-chart-3" class="w-8 h-8 text-indigo-500 mb-2"></i>
+            <h4 class="font-semibold mb-1">Analyses détaillées</h4>
+            <p class="text-sm text-gray-400">Visualisez vos finances avec des graphiques clairs</p>
+          </div>
+          <div class="bg-dark p-4 rounded-xl card-hover">
+            <i data-lucide="shield" class="w-8 h-8 text-indigo-500 mb-2"></i>
+            <h4 class="font-semibold mb-1">Sécurisé</h4>
+            <p class="text-sm text-gray-400">Vos données sont protégées et privées</p>
+          </div>
+          <div class="bg-dark p-4 rounded-xl card-hover">
+            <i data-lucide="zap" class="w-8 h-8 text-indigo-500 mb-2"></i>
+            <h4 class="font-semibold mb-1">Rapide</h4>
+            <p class="text-sm text-gray-400">Interface optimisée pour une utilisation fluide</p>
+          </div>
+          <div class="bg-dark p-4 rounded-xl card-hover">
+            <i data-lucide="trending-up" class="w-8 h-8 text-indigo-500 mb-2"></i>
+            <h4 class="font-semibold mb-1">Croissance</h4>
+            <p class="text-sm text-gray-400">Maximisez vos gains avec nos outils</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Services -->
+<section id="services" class="py-20 bg-dark/50 hidden">
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="text-center mb-16">
+      <h3 class="text-4xl font-bold mb-4">Découvrez nos services</h3>
+      <p class="text-xl text-gray-300 max-w-2xl mx-auto">
+        Des outils puissants pour gérer et optimiser vos finances
+      </p>
+    </div>
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div class="service-card p-6 rounded-2xl fade-in">
+        <a href="suivi.html" class="block">
+          <div class="service-icon mb-4">
+            <i data-lucide="pie-chart" class="w-10 h-10"></i>
+          </div>
+          <h4 class="text-xl font-semibold mb-3">Suivi des Dépenses et Revenus</h4>
+          <p class="text-gray-400">Apprenez à suivre vos finances et gérer vos mises efficacement.</p>
+        </a>
+      </div>
+      
+      <div class="service-card p-6 rounded-2xl fade-in">
+        <a href="graphisme.html" class="block">
+          <div class="service-icon mb-4">
+            <i data-lucide="bar-chart" class="w-10 h-10"></i>
+          </div>
+          <h4 class="text-xl font-semibold mb-3">Graphisme de suivi</h4>
+          <p class="text-gray-400">Visualisez vos dépenses et revenus grâce à un graphique clair et moderne.</p>
+        </a>
+      </div>
+      
+      <div class="service-card p-6 rounded-2xl fade-in">
+        <a href="tableau.html" class="block">
+          <div class="service-icon mb-4">
+            <i data-lucide="table" class="w-10 h-10"></i>
+          </div>
+          <h4 class="text-xl font-semibold mb-3">Tableau de gestion</h4>
+          <p class="text-gray-400">Trace de vos transactions pour un suivi précis et rapide.</p>
+        </a>
+      </div>
+      
+      <div class="service-card p-6 rounded-2xl fade-in">
+        <a href="paris.html" class="block">
+          <div class="service-icon mb-4">
+            <i data-lucide="trophy" class="w-10 h-10"></i>
+          </div>
+          <h4 class="text-xl font-semibold mb-3">Paris Sportifs</h4>
+          <p class="text-gray-400">Prédictions fiables, gestion de bankroll et suivi de vos paris pour maximiser vos gains.</p>
+        </a>
+      </div>
+      
+      <div class="service-card p-6 rounded-2xl fade-in">
+        <a href="statistiques.html" class="block">
+          <div class="service-icon mb-4">
+            <i data-lucide="activity" class="w-10 h-10"></i>
+          </div>
+          <h4 class="text-xl font-semibold mb-3">Statistiques</h4>
+          <p class="text-gray-400">Consultez vos statistiques détaillées : gains, pertes, évolution de votre solde et performance générale.</p>
+        </a>
+      </div>
+      
+      <div class="service-card p-6 rounded-2xl fade-in">
+        <a href="graphisme-avance.html" class="block">
+          <div class="service-icon mb-4">
+            <i data-lucide="chart-line" class="w-10 h-10"></i>
+          </div>
+          <h4 class="text-xl font-semibold mb-3">Graphisme Avancé</h4>
+          <p class="text-gray-400">Créez et visualisez des graphiques interactifs et colorés pour vos données financières.</p>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-dark text-gray-300 py-12 mt-12">
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="flex flex-col md:flex-row justify-between items-center">
+      <div class="mb-6 md:mb-0">
+        <div class="flex items-center">
+          <div class="w-8 h-8 rounded-full gradient-bg flex items-center justify-center mr-2">
+            <i data-lucide="trending-up" class="text-white w-4 h-4"></i>
+          </div>
+          <h2 class="text-xl font-bold gradient-text">MonBusiness</h2>
+        </div>
+        <p class="mt-2 text-sm">Votre partenaire pour la réussite financière</p>
+      </div>
+      
+      <div class="flex space-x-6">
+        <a href="#" class="hover:text-indigo-400 transition-colors">
+          <i data-lucide="facebook" class="w-5 h-5"></i>
+        </a>
+        <a href="#" class="hover:text-indigo-400 transition-colors">
+          <i data-lucide="twitter" class="w-5 h-5"></i>
+        </a>
+        <a href="#" class="hover:text-indigo-400 transition-colors">
+          <i data-lucide="instagram" class="w-5 h-5"></i>
+        </a>
+      </div>
+    </div>
+    
+    <div class="border-t border-gray-800 mt-8 pt-8 text-center">
+      <p>© <span id="year"></span> MonBusiness. Tous droits réservés.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Modals Contact et À propos -->
+<div id="contactModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50 p-4">
+  <div class="glass-effect p-6 rounded-2xl shadow-xl w-full max-w-lg relative max-h-[90vh] overflow-y-auto">
+    <button id="closeContactModal" class="absolute top-4 right-4 text-white font-bold bg-dark/50 w-8 h-8 rounded-full flex items-center justify-center hover:bg-dark transition-colors">✕</button>
+    <h3 class="text-2xl font-bold text-center gradient-text mb-6">Contactez-nous</h3>
+    
+    <div class="grid md:grid-cols-2 gap-6 text-center mb-8">
+      <div class="bg-dark p-4 rounded-xl card-hover">
+        <i data-lucide="mail" class="inline text-indigo-500 w-6 h-6 mb-2"></i>
+        <p class="mt-2 text-white">rhaliabdoulaye344@gmail.com</p>
+      </div>
+      <div class="bg-dark p-4 rounded-xl card-hover">
+        <i data-lucide="phone" class="inline text-indigo-500 w-6 h-6 mb-2"></i>
+        <p class="mt-2 text-white">+227 98064667</p>
+      </div>
+    </div>
+    
+    <div class="flex justify-center gap-4 mb-8">
+      <a href="https://wa.me/22798064667" target="_blank" class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 transition-colors">
+        <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp
+      </a>
+      <a href="tel:+22798064667" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2 transition-colors">
+        <i data-lucide="phone" class="w-4 h-4"></i> Appeler
+      </a>
+    </div>
+    
+    <form id="contactForm" class="space-y-4">
+      <div>
+        <label for="contactName" class="block text-sm font-medium mb-2">Votre nom</label>
+        <input type="text" id="contactName" placeholder="Votre nom complet" required 
+               class="w-full border border-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+      <div>
+        <label for="contactEmail" class="block text-sm font-medium mb-2">Votre email</label>
+        <input type="email" id="contactEmail" placeholder="votre@email.com" required 
+               class="w-full border border-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+      <div>
+        <label for="contactMessage" class="block text-sm font-medium mb-2">Votre message</label>
+        <textarea id="contactMessage" placeholder="Dites-nous comment nous pouvons vous aider..." required rows="4" 
+                  class="w-full border border-gray-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      </div>
+      <button type="submit" class="btn-primary text-white rounded-xl px-6 py-3 w-full font-bold flex items-center justify-center gap-2">
+        Envoyer un message <i data-lucide="send" class="w-4 h-4"></i>
+      </button>
+    </form>
+  </div>
+</div>
+
+<div id="aboutModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50 p-4">
+  <div class="glass-effect p-6 rounded-2xl shadow-xl w-full max-w-2xl relative max-h-[90vh] overflow-y-auto">
+    <button id="closeAboutModal" class="absolute top-4 right-4 text-white font-bold bg-dark/50 w-8 h-8 rounded-full flex items-center justify-center hover:bg-dark transition-colors">✕</button>
+    <h3 class="text-2xl font-bold text-center gradient-text mb-6">À propos de nous</h3>
+    
+    <div class="space-y-4 text-gray-300">
+      <p class="text-justify">
+        Bienvenue sur <span class="font-semibold text-white">MonBusiness</span>, votre plateforme complète pour gérer vos finances personnelles et professionnelles. 
+      </p>
+      
+      <p class="text-justify">
+        Grâce à notre système intégré, vous pouvez suivre vos dépenses et revenus en temps réel, visualiser vos transactions sur un graphique clair, et consulter l'historique détaillé de toutes vos opérations dans un tableau intuitif et complet.
+      </p>
+      
+      <div class="bg-dark p-4 rounded-xl mt-6">
+        <h4 class="font-semibold text-white mb-2 flex items-center gap-2">
+          <i data-lucide="target" class="w-5 h-5 text-indigo-500"></i> Notre mission
+        </h4>
+        <p>
+          Notre objectif est de vous offrir un outil simple, efficace et élégant pour optimiser votre solde, enregistrer vos transactions et visualiser vos finances via des graphiques interactifs.
+        </p>
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+        <div class="bg-dark p-4 rounded-xl text-center">
+          <i data-lucide="shield-check" class="w-8 h-8 text-indigo-500 mx-auto mb-2"></i>
+          <h5 class="font-semibold">Sécurité</h5>
+          <p class="text-sm mt-1">Vos données sont protégées</p>
+        </div>
+        <div class="bg-dark p-4 rounded-xl text-center">
+          <i data-lucide="zap" class="w-8 h-8 text-indigo-500 mx-auto mb-2"></i>
+          <h5 class="font-semibold">Rapidité</h5>
+          <p class="text-sm mt-1">Interface optimisée</p>
+        </div>
+        <div class="bg-dark p-4 rounded-xl text-center">
+          <i data-lucide="trending-up" class="w-8 h-8 text-indigo-500 mx-auto mb-2"></i>
+          <h5 class="font-semibold">Performance</h5>
+          <p class="text-sm mt-1">Résultats mesurables</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.getElementById("year").textContent = new Date().getFullYear();
+lucide.createIcons();
+
+// --- Gestion des paramètres AVANCÉE ---
+const settingsIcon = document.getElementById("settingsIcon");
+const settingsPanel = document.getElementById("settingsPanel");
+const settingsOverlay = document.getElementById("settingsOverlay");
+const closeSettings = document.getElementById("closeSettings");
+const applySettings = document.getElementById("applySettings");
+const resetSettings = document.getElementById("resetSettings");
+const themeOptions = document.querySelectorAll(".theme-option");
+const darkModeToggle = document.getElementById("darkModeToggle");
+const animationsToggle = document.getElementById("animationsToggle");
+const glassEffectToggle = document.getElementById("glassEffectToggle");
+const colorShadowsToggle = document.getElementById("colorShadowsToggle");
+const fontSizeSelect = document.getElementById("fontSize");
+const cardStyleSelect = document.getElementById("cardStyle");
+const colorIntensitySelect = document.getElementById("colorIntensity");
+
+// Ouvrir/fermer les paramètres
+settingsIcon.addEventListener("click", () => {
+  settingsPanel.classList.add("active");
+  settingsOverlay.classList.add("active");
+});
+
+closeSettings.addEventListener("click", () => {
+  settingsPanel.classList.remove("active");
+  settingsOverlay.classList.remove("active");
+});
+
+settingsOverlay.addEventListener("click", () => {
+  settingsPanel.classList.remove("active");
+  settingsOverlay.classList.remove("active");
+});
+
+// Sélection des thèmes
+themeOptions.forEach(option => {
+  option.addEventListener("click", () => {
+    themeOptions.forEach(opt => opt.classList.remove("active"));
+    option.classList.add("active");
+  });
+});
+
+// Appliquer les paramètres
+applySettings.addEventListener("click", () => {
+  const selectedTheme = document.querySelector(".theme-option.active").dataset.theme;
+  const isDarkMode = darkModeToggle.checked;
+  const animationsEnabled = animationsToggle.checked;
+  const glassEffectEnabled = glassEffectToggle.checked;
+  const colorShadowsEnabled = colorShadowsToggle.checked;
+  const fontSize = fontSizeSelect.value;
+  const cardStyle = cardStyleSelect.value;
+  const colorIntensity = colorIntensitySelect.value;
+
+  // Sauvegarder les paramètres
+  const settings = {
+    theme: selectedTheme,
+    darkMode: isDarkMode,
+    animations: animationsEnabled,
+    glassEffect: glassEffectEnabled,
+    colorShadows: colorShadowsEnabled,
+    fontSize: fontSize,
+    cardStyle: cardStyle,
+    colorIntensity: colorIntensity
+  };
+  
+  localStorage.setItem("siteSettings", JSON.stringify(settings));
+  applySiteSettings(settings);
+  
+  // Fermer le panneau
+  settingsPanel.classList.remove("active");
+  settingsOverlay.classList.remove("active");
+});
+
+// Réinitialiser les paramètres
+resetSettings.addEventListener("click", () => {
+  // Réinitialiser à défaut
+  themeOptions.forEach(opt => opt.classList.remove("active"));
+  document.querySelector('.theme-option[data-theme="default"]').classList.add("active");
+  
+  darkModeToggle.checked = true;
+  animationsToggle.checked = true;
+  glassEffectToggle.checked = true;
+  colorShadowsToggle.checked = true;
+  fontSizeSelect.value = "medium";
+  cardStyleSelect.value = "default";
+  colorIntensitySelect.value = "vivid";
+  
+  // Appliquer les paramètres par défaut
+  const defaultSettings = {
+    theme: "default",
+    darkMode: true,
+    animations: true,
+    glassEffect: true,
+    colorShadows: true,
+    fontSize: "medium",
+    cardStyle: "default",
+    colorIntensity: "vivid"
+  };
+  
+  localStorage.setItem("siteSettings", JSON.stringify(defaultSettings));
+  applySiteSettings(defaultSettings);
+});
+
+// Fonction pour appliquer les paramètres AVANCÉS
+function applySiteSettings(settings) {
+  // Appliquer le thème
+  document.body.className = `theme-${settings.theme} bg-darker text-light`;
+  
+  // Mode sombre/clair
+  if (!settings.darkMode) {
+    document.body.style.setProperty('--dark', '#f8fafc');
+    document.body.style.setProperty('--darker', '#e2e8f0');
+    document.body.style.setProperty('--light', '#0f172a');
+    document.body.style.setProperty('--gray', '#64748b');
+  } else {
+    document.body.style.setProperty('--dark', '#0f172a');
+    document.body.style.setProperty('--darker', '#020617');
+    document.body.style.setProperty('--light', '#f8fafc');
+    document.body.style.setProperty('--gray', '#334155');
+  }
+  
+  // Intensité des couleurs
+  if (settings.colorIntensity === 'neon') {
+    // Renforcer la saturation des couleurs
+    const style = document.createElement('style');
+    style.id = 'neon-intensity';
+    style.textContent = `
+      .gradient-bg { filter: saturate(1.5) brightness(1.1); }
+      .btn-primary { filter: saturate(1.3) brightness(1.05); }
+      .service-card:hover { filter: saturate(1.2); }
+    `;
+    document.head.appendChild(style);
+  } else if (settings.colorIntensity === 'normal') {
+    const existingStyle = document.getElementById('neon-intensity');
+    if (existingStyle) existingStyle.remove();
+  } else {
+    const existingStyle = document.getElementById('neon-intensity');
+    if (existingStyle) existingStyle.remove();
+  }
+  
+  // Animations
+  if (!settings.animations) {
+    document.body.classList.add('no-animations');
+    const animatedElements = document.querySelectorAll('.fade-in, .floating, .pulse');
+    animatedElements.forEach(el => {
+      el.style.animation = 'none';
+      el.style.transition = 'none';
+    });
+  } else {
+    document.body.classList.remove('no-animations');
+  }
+  
+  // Effets de verre
+  if (!settings.glassEffect) {
+    const glassElements = document.querySelectorAll('.glass-effect');
+    glassElements.forEach(el => {
+      el.style.background = 'var(--dark)';
+      el.style.backdropFilter = 'none';
+    });
+  } else {
+    const glassElements = document.querySelectorAll('.glass-effect');
+    glassElements.forEach(el => {
+      el.style.background = 'rgba(15, 23, 42, 0.7)';
+      el.style.backdropFilter = 'blur(10px)';
+    });
+  }
+  
+  // Ombres colorées
+  if (!settings.colorShadows) {
+    const style = document.createElement('style');
+    style.id = 'no-color-shadows';
+    style.textContent = `
+      .service-card:hover { box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3) !important; }
+      .btn-primary:hover { box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2) !important; }
+    `;
+    document.head.appendChild(style);
+  } else {
+    const existingStyle = document.getElementById('no-color-shadows');
+    if (existingStyle) existingStyle.remove();
+  }
+  
+  // Taille des polices
+  const fontSizeMap = {
+    small: '14px',
+    medium: '16px',
+    large: '18px',
+    xlarge: '20px'
+  };
+  document.body.style.fontSize = fontSizeMap[settings.fontSize];
+  
+  // Style des cartes
+  const cards = document.querySelectorAll('.service-card, .card-hover');
+  cards.forEach(card => {
+    card.style.boxShadow = '';
+    card.style.border = '';
+    card.style.background = '';
+    
+    if (settings.cardStyle === 'flat') {
+      card.style.boxShadow = 'none';
+      card.style.border = 'none';
+    } else if (settings.cardStyle === 'bordered') {
+      card.style.boxShadow = 'none';
+      card.style.border = `2px solid var(--primary)`;
+    } else if (settings.cardStyle === 'glow') {
+      card.style.boxShadow = `0 0 20px rgba(var(--primary-rgb), 0.3)`;
+    }
+  });
+}
+
+// Charger les paramètres sauvegardés au démarrage
+function loadSavedSettings() {
+  const savedSettings = localStorage.getItem("siteSettings");
+  if (savedSettings) {
+    const settings = JSON.parse(savedSettings);
+    
+    // Mettre à jour l'interface
+    themeOptions.forEach(opt => opt.classList.remove("active"));
+    const activeTheme = document.querySelector(`.theme-option[data-theme="${settings.theme}"]`);
+    if (activeTheme) activeTheme.classList.add("active");
+    
+    darkModeToggle.checked = settings.darkMode !== false;
+    animationsToggle.checked = settings.animations !== false;
+    glassEffectToggle.checked = settings.glassEffect !== false;
+    colorShadowsToggle.checked = settings.colorShadows !== false;
+    fontSizeSelect.value = settings.fontSize || "medium";
+    cardStyleSelect.value = settings.cardStyle || "default";
+    colorIntensitySelect.value = settings.colorIntensity || "vivid";
+    
+    // Appliquer les paramètres
+    applySiteSettings(settings);
+  }
+}
+
+// Charger les paramètres au démarrage
+loadSavedSettings();
+
+// --- Le reste du code existant reste inchangé ---
+// [Tout le code JavaScript existant pour le solde, profil, formulaire, modals, etc.]
+
+// --- Solde (connecté à suivi.html) ---
+let solde = parseFloat(localStorage.getItem("solde")) || 0.00;
+const soldeValue = document.getElementById("soldeValue");
+const soldeDisplay = document.getElementById("soldeDisplay");
+function afficherSolde(){ 
+  solde = parseFloat(localStorage.getItem("solde")) || solde; 
+  soldeValue.textContent = solde.toFixed(2); 
+}
+window.addEventListener("storage", afficherSolde);
+afficherSolde();
+
+// --- Gestion du profil et photo ---
+const profileAvatar = document.getElementById("profileAvatar");
+const profileDropdown = document.getElementById("profileDropdown");
+const profileName = document.getElementById("profileName");
+const profilePhone = document.getElementById("profilePhone");
+const profileEmail = document.getElementById("profileEmail");
+const profileImage = document.getElementById("profileImage");
+const logoutBtn = document.getElementById("logoutBtn");
+const changePhotoBtn = document.getElementById("changePhotoBtn");
+const photoUploadContainer = document.getElementById("photoUploadContainer");
+const photoInput = document.getElementById("photoInput");
+const photoPreview = document.getElementById("photoPreview");
+
+// Fonction pour afficher une image
+function displayImage(element, imageData) {
+  if (imageData) {
+    element.innerHTML = `<img src="${imageData}" class="w-full h-full object-cover" alt="Photo de profil">`;
+  } else {
+    element.innerHTML = `<i data-lucide="user" class="w-5 h-5 text-white"></i>`;
+    lucide.createIcons();
+  }
+}
+
+// Gestion de l'upload de photo
+photoUploadContainer.addEventListener("click", function() {
+  photoInput.click();
+});
+
+photoInput.addEventListener("change", function(e) {
+  const file = e.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const imageData = e.target.result;
+      // Prévisualisation dans le formulaire
+      displayImage(photoPreview, imageData);
+      // Sauvegarde temporaire pour l'inscription
+      localStorage.setItem("tempProfilePhoto", imageData);
+    };
+    reader.readAsDataURL(file);
+  }
+});
+
+// Changer la photo depuis le menu profil
+changePhotoBtn.addEventListener("click", function() {
+  photoInput.click();
+});
+
+// Mettre à jour la photo après sélection
+photoInput.addEventListener("change", function(e) {
+  const file = e.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const imageData = e.target.result;
+      // Mettre à jour toutes les images de profil
+      displayImage(profileAvatar, imageData);
+      displayImage(profileImage, imageData);
+      // Sauvegarder dans le localStorage
+      localStorage.setItem("profilePhoto", imageData);
+    };
+    reader.readAsDataURL(file);
+  }
+});
+
+// Ouvrir/fermer le menu profil
+profileAvatar.addEventListener("click", function(e) {
+  e.stopPropagation();
+  profileDropdown.classList.toggle("active");
+});
+
+// Fermer le menu en cliquant ailleurs
+document.addEventListener("click", function() {
+  profileDropdown.classList.remove("active");
+});
+
+// Empêcher la fermeture en cliquant dans le menu
+profileDropdown.addEventListener("click", function(e) {
+  e.stopPropagation();
+});
+
+// Déconnexion
+logoutBtn.addEventListener("click", function() {
+  localStorage.removeItem("firstName");
+  localStorage.removeItem("lastName");
+  localStorage.removeItem("phone");
+  localStorage.removeItem("email");
+  localStorage.removeItem("profilePhoto");
+  localStorage.removeItem("tempProfilePhoto");
+  location.reload();
+});
+
+// --- Formulaire accueil ---
+const form = document.getElementById("userForm");
+const servicesSection = document.getElementById("services");
+
+form.addEventListener("submit", function(e){
+  e.preventDefault();
+  const firstName = document.getElementById("firstName").value.trim();
+  const lastName = document.getElementById("lastName").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const email = document.getElementById("email").value.trim();
+  
+  if(firstName && lastName && phone){
+    localStorage.setItem("firstName", firstName);
+    localStorage.setItem("lastName", lastName);
+    localStorage.setItem("phone", phone);
+    localStorage.setItem("email", email || "Non renseigné");
+    
+    // Sauvegarder la photo si elle a été uploadée
+    const tempPhoto = localStorage.getItem("tempProfilePhoto");
+    if (tempPhoto) {
+      localStorage.setItem("profilePhoto", tempPhoto);
+      localStorage.removeItem("tempProfilePhoto");
+    }
+    
+    // Afficher l'avatar et mettre à jour les infos du profil
+    profileAvatar.classList.remove("hidden");
+    profileName.textContent = `${firstName} ${lastName}`;
+    profilePhone.textContent = phone;
+    profileEmail.textContent = email || "Non renseigné";
+    
+    // Afficher la photo de profil
+    const savedPhoto = localStorage.getItem("profilePhoto");
+    displayImage(profileAvatar, savedPhoto);
+    displayImage(profileImage, savedPhoto);
+    
+    soldeDisplay.classList.remove("hidden");
+    afficherSolde();
+    
+    form.parentElement.innerHTML = `
+      <div class="text-center py-8">
+        <div class="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="check-circle" class="w-8 h-8 text-green-500"></i>
+        </div>
+        <h3 class="text-2xl font-bold mb-2">Bienvenue, ${firstName}!</h3>
+        <p class="text-gray-300">Votre compte a été créé avec succès. Explorez nos services pour commencer.</p>
+      </div>
+    `;
+    lucide.createIcons();
+    servicesSection.classList.remove("hidden");
+  }
+});
+
+// Vérifier si l'utilisateur est déjà connecté au chargement
+const storedFirst = localStorage.getItem("firstName");
+const storedLast = localStorage.getItem("lastName");
+if(storedFirst && storedLast){
+  profileAvatar.classList.remove("hidden");
+  profileName.textContent = `${storedFirst} ${storedLast}`;
+  profilePhone.textContent = localStorage.getItem("phone") || "";
+  profileEmail.textContent = localStorage.getItem("email") || "Non renseigné";
+  
+  // Afficher la photo de profil sauvegardée
+  const savedPhoto = localStorage.getItem("profilePhoto");
+  displayImage(profileAvatar, savedPhoto);
+  displayImage(profileImage, savedPhoto);
+  
+  soldeDisplay.classList.remove("hidden");
+  afficherSolde();
+  
+  form.parentElement.innerHTML = `
+    <div class="text-center py-8">
+      <div class="w-16 h-16 bg-indigo-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="user-check" class="w-8 h-8 text-indigo-500"></i>
+      </div>
+      <h3 class="text-2xl font-bold mb-2">Bon retour, ${storedFirst}!</h3>
+      <p class="text-gray-300">Continuez à gérer vos finances avec nos outils.</p>
+    </div>
+  `;
+  lucide.createIcons();
+  servicesSection.classList.remove("hidden");
+}
+
+// --- Modals Contact et À propos ---
+const contactBtn = document.getElementById("contactBtn");
+const aboutBtn = document.getElementById("aboutBtn");
+const contactModal = document.getElementById("contactModal");
+const closeContactModal = document.getElementById("closeContactModal");
+const aboutModal = document.getElementById("aboutModal");
+const closeAboutModal = document.getElementById("closeAboutModal");
+
+contactBtn.addEventListener("click", () => contactModal.classList.remove("hidden"));
+closeContactModal.addEventListener("click", () => contactModal.classList.add("hidden"));
+contactModal.addEventListener("click", e => { if(e.target===contactModal) contactModal.classList.add("hidden"); });
+
+aboutBtn.addEventListener("click", () => aboutModal.classList.remove("hidden"));
+closeAboutModal.addEventListener("click", () => aboutModal.classList.add("hidden"));
+aboutModal.addEventListener("click", e => { if(e.target===aboutModal) aboutModal.classList.add("hidden"); });
+
+// --- Animation fade-in ---
+const fadeElements = document.querySelectorAll('.fade-in');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, {threshold: 0.1});
+fadeElements.forEach(el => observer.observe(el));
+
+// --- Contact Form → WhatsApp ---
+const contactForm = document.getElementById("contactForm");
+contactForm.addEventListener("submit", function(e){
+  e.preventDefault();
+  const name = document.getElementById("contactName").value.trim();
+  const email = document.getElementById("contactEmail").value.trim();
+  const message = document.getElementById("contactMessage").value.trim();
+  if(name && email && message){
+    const phone = "22798064667";
+    const text = `Nom: ${name}\nEmail: ${email}\nMessage: ${message}`;
+    const url = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank");
+    contactModal.classList.add("hidden");
+  }
+});
+</script>
+
+</body>
+</html>

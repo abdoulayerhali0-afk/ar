@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Évolution du Solde - Graphique Dynamique</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --primary: #00ff88;
+      --primary-dark: #00cc6a;
+      --secondary: #6366f1;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --dark: #0f172a;
+      --darker: #020617;
+      --card: #1e293b;
+    }
+    
+    body {
+      background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    
+    .glass-effect {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .gradient-text {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .stats-card {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      transition: all 0.3s ease;
+    }
+    
+    .stats-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(0, 255, 136, 0.3);
+    }
+    
+    .floating {
+      animation: floating 3s ease-in-out infinite;
+    }
+    
+    @keyframes floating {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+      100% { transform: translateY(0px); }
+    }
+    
+    .chart-container {
+      position: relative;
+      height: 60vh;
+      width: 100%;
+    }
+    
+    #soldeChart {
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-4">
+
+<!-- Header -->
+<header class="glass-effect rounded-2xl p-6 mb-8 sticky top-4 z-50 shadow-xl">
+  <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+    <div class="flex items-center gap-4">
+      <div class="w-14 h-14 rounded-full bg-gradient-to-r from-green-500 to-indigo-600 flex items-center justify-center floating">
+        <i data-lucide="trending-up" class="text-white w-7 h-7"></i>
+      </div>
+      <div>
+        <h1 class="text-3xl font-bold gradient-text">Évolution du Solde</h1>
+        <p class="text-gray-400">Analyse graphique de vos performances</p>
+      </div>
+    </div>
+    
+    <div class="flex items-center gap-4">
+      <div class="stats-card px-4 py-2 rounded-xl flex items-center gap-2">
+        <i data-lucide="calendar" class="w-4 h-4 text-green-400"></i>
+        <span class="text-sm" id="dateRange">Période</span>
+      </div>
+      <button onclick="window.location.href='index.html'" 
+              class="btn-primary text-white px-6 py-3 rounded-xl font-bold flex items-center gap-2">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        Retour
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Cartes de Statistiques -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+  <div class="stats-card p-6 rounded-2xl text-center">
+    <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center mx-auto mb-3">
+      <i data-lucide="dollar-sign" class="w-6 h-6 text-blue-500"></i>
+    </div>
+    <h3 class="text-2xl font-bold text-blue-500" id="soldeInitial">0 f</h3>
+    <p class="text-gray-400 text-sm">Solde Initial</p>
+  </div>
+  
+  <div class="stats-card p-6 rounded-2xl text-center">
+    <div class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-3">
+      <i data-lucide="trending-up" class="w-6 h-6 text-green-500"></i>
+    </div>
+    <h3 class="text-2xl font-bold text-green-500" id="soldeActuel">0 f</h3>
+    <p class="text-gray-400 text-sm">Solde Actuel</p>
+  </div>
+  
+  <div class="stats-card p-6 rounded-2xl text-center">
+    <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center mx-auto mb-3">
+      <i data-lucide="activity" class="w-6 h-6 text-purple-500"></i>
+    </div>
+    <h3 class="text-2xl font-bold text-purple-500" id="evolution">0%</h3>
+    <p class="text-gray-400 text-sm">Évolution</p>
+  </div>
+  
+  <div class="stats-card p-6 rounded-2xl text-center">
+    <div class="w-12 h-12 rounded-full bg-orange-500/20 flex items-center justify-center mx-auto mb-3">
+      <i data-lucide="bar-chart-3" class="w-6 h-6 text-orange-500"></i>
+    </div>
+    <h3 class="text-2xl font-bold text-orange-500" id="nombreParis">0</h3>
+    <p class="text-gray-400 text-sm">Total Paris</p>
+  </div>
+</div>
+
+<!-- Contrôles du Graphique -->
+<div class="glass-effect rounded-2xl p-6 mb-8">
+  <div class="flex flex-wrap gap-4 justify-between items-center">
+    <div class="flex items-center gap-4">
+      <h3 class="text-lg font-bold flex items-center gap-2">
+        <i data-lucide="sliders" class="w-5 h-5 text-green-500"></i>
+        Options d'affichage
+      </h3>
+    </div>
+    
+    <div class="flex flex-wrap gap-3">
+      <button id="toggleSmooth" class="glass-effect text-white px-4 py-2 rounded-xl font-bold flex items-center gap-2 text-sm border border-gray-700 hover:border-green-500 transition-colors">
+        <i data-lucide="zap" class="w-4 h-4"></i>
+        Lissage
+      </button>
+      
+      <button id="togglePoints" class="glass-effect text-white px-4 py-2 rounded-xl font-bold flex items-center gap-2 text-sm border border-gray-700 hover:border-green-500 transition-colors">
+        <i data-lucide="circle" class="w-4 h-4"></i>
+        Points
+      </button>
+      
+      <button id="exportChart" class="glass-effect text-white px-4 py-2 rounded-xl font-bold flex items-center gap-2 text-sm border border-gray-700 hover:border-green-500 transition-colors">
+        <i data-lucide="download" class="w-4 h-4"></i>
+        Exporter
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Graphique Principal -->
+<section class="glass-effect rounded-2xl p-6 mb-8">
+  <div class="chart-container">
+    <canvas id="soldeChart"></canvas>
+  </div>
+</section>
+
+<!-- Légende et Analyse -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+  <!-- Analyse des Performances -->
+  <div class="glass-effect rounded-2xl p-6">
+    <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+      <i data-lucide="bar-chart-3" class="w-5 h-5 text-green-500"></i>
+      Analyse des Performances
+    </h3>
+    
+    <div class="space-y-4">
+      <div class="flex justify-between items-center">
+        <span class="text-gray-400">Paris gagnés</span>
+        <span class="font-bold text-green-500" id="statsGagnes">0</span>
+      </div>
+      
+      <div class="flex justify-between items-center">
+        <span class="text-gray-400">Paris perdus</span>
+        <span class="font-bold text-red-500" id="statsPerdus">0</span>
+      </div>
+      
+      <div class="flex justify-between items-center">
+        <span class="text-gray-400">Taux de réussite</span>
+        <span class="font-bold text-purple-500" id="statsTauxReussite">0%</span>
+      </div>
+      
+      <div class="flex justify-between items-center">
+        <span class="text-gray-400">Plus gros gain</span>
+        <span class="font-bold text-green-500" id="statsMaxGain">0 f</span>
+      </div>
+      
+      <div class="flex justify-between items-center">
+        <span class="text-gray-400">Plus grosse perte</span>
+        <span class="font-bold text-red-500" id="statsMaxPerte">0 f</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Indicateurs Clés -->
+  <div class="glass-effect rounded-2xl p-6">
+    <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+      <i data-lucide="target" class="w-5 h-5 text-blue-500"></i>
+      Indicateurs Clés
+    </h3>
+    
+    <div class="space-y-4">
+      <div>
+        <div class="flex justify-between text-sm mb-1">
+          <span class="text-gray-400">Tendance générale</span>
+          <span id="indicateurTendance" class="font-bold text-green-500">Hausse</span>
+        </div>
+        <div class="w-full bg-gray-700 rounded-full h-2">
+          <div id="barreTendance" class="bg-green-500 h-2 rounded-full" style="width: 75%"></div>
+        </div>
+      </div>
+      
+      <div>
+        <div class="flex justify-between text-sm mb-1">
+          <span class="text-gray-400">Consistance</span>
+          <span id="indicateurConsistance" class="font-bold text-yellow-500">Moyenne</span>
+        </div>
+        <div class="w-full bg-gray-700 rounded-full h-2">
+          <div id="barreConsistance" class="bg-yellow-500 h-2 rounded-full" style="width: 50%"></div>
+        </div>
+      </div>
+      
+      <div>
+        <div class="flex justify-between text-sm mb-1">
+          <span class="text-gray-400">Risque</span>
+          <span id="indicateurRisque" class="font-bold text-red-500">Élevé</span>
+        </div>
+        <div class="w-full bg-gray-700 rounded-full h-2">
+          <div id="barreRisque" class="bg-red-500 h-2 rounded-full" style="width: 80%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  // Variables globales
+  let chart;
+  let isSmooth = false;
+  let showPoints = true;
+
+  // Récupérer les données depuis localStorage
+  const soldeActuel = parseFloat(localStorage.getItem("solde_pari")) || 0;
+  const paris = JSON.parse(localStorage.getItem("paris")) || [];
+
+  // Calculer le solde initial en reconstituant l'historique
+  function calculerSoldeInitial() {
+    let soldeInitial = soldeActuel;
+    
+    // Reconstituer le solde initial en remontant l'historique des paris
+    paris.forEach(p => {
+      if (p.resultat === "Gagné") {
+        // Si gagné, on retire les gains pour retrouver le solde avant le pari
+        soldeInitial -= (p.mise * p.cote) - p.mise;
+      } else if (p.resultat === "Perdu") {
+        // Si perdu, on ajoute la mise pour retrouver le solde avant le pari
+        soldeInitial += parseFloat(p.mise);
+      }
+      // Remboursé : pas de changement
+    });
+    
+    return soldeInitial > 0 ? soldeInitial : 0;
+  }
+
+  // Préparer les données pour le graphique
+  function preparerDonneesGraphique() {
+    const soldeInitial = calculerSoldeInitial();
+    const labels = ["Départ"];
+    const soldeData = [soldeInitial];
+    let soldeTemp = soldeInitial;
+
+    let gagnes = 0;
+    let perdus = 0;
+    let maxGain = 0;
+    let maxPerte = 0;
+
+    // Calcul du solde cumulatif selon la logique des bookmakers
+    paris.forEach((p, i) => {
+      const gainPotentiel = p.mise * p.cote;
+      const profit = p.resultat === "Gagné" ? gainPotentiel - p.mise : -p.mise;
+      
+      labels.push(`Pari ${i+1}`);
+      
+      // Logique bookmaker : mise déduite immédiatement
+      soldeTemp -= parseFloat(p.mise);
+      
+      if (p.resultat === "Gagné") {
+        // Si gagné, on ajoute les gains (mise + bénéfice)
+        soldeTemp += gainPotentiel;
+        gagnes++;
+        maxGain = Math.max(maxGain, profit);
+      } else if (p.resultat === "Rembourser") {
+        // Si remboursé, on récupère la mise
+        soldeTemp += parseFloat(p.mise);
+      }
+      // Si perdu : pas d'ajout (mise déjà déduite)
+      
+      soldeData.push(parseFloat(soldeTemp.toFixed(2)));
+      
+      if (p.resultat === "Perdu") {
+        perdus++;
+        maxPerte = Math.min(maxPerte, profit);
+      }
+    });
+
+    // Mettre à jour les statistiques
+    const tauxReussite = paris.length > 0 ? ((gagnes / paris.length) * 100) : 0;
+    const evolution = ((soldeActuel - soldeInitial) / soldeInitial) * 100;
+
+    document.getElementById('soldeInitial').textContent = soldeInitial.toFixed(2) + ' f';
+    document.getElementById('soldeActuel').textContent = soldeActuel.toFixed(2) + ' f';
+    document.getElementById('evolution').textContent = evolution.toFixed(2) + '%';
+    document.getElementById('nombreParis').textContent = paris.length;
+    
+    document.getElementById('statsGagnes').textContent = gagnes;
+    document.getElementById('statsPerdus').textContent = perdus;
+    document.getElementById('statsTauxReussite').textContent = tauxReussite.toFixed(1) + '%';
+    document.getElementById('statsMaxGain').textContent = maxGain.toFixed(2) + ' f';
+    document.getElementById('statsMaxPerte').textContent = maxPerte.toFixed(2) + ' f';
+
+    // Mettre à jour les indicateurs
+    mettreAJourIndicateurs(evolution, tauxReussite, paris.length);
+
+    return { labels, soldeData, soldeFinal: soldeActuel };
+  }
+
+  // Mettre à jour les indicateurs de performance
+  function mettreAJourIndicateurs(evolution, tauxReussite, nbParis) {
+    // Tendance
+    const tendance = evolution >= 0 ? 'Hausse' : 'Baisse';
+    const couleurTendance = evolution >= 0 ? 'green' : 'red';
+    const largeurTendance = Math.min(Math.abs(evolution) * 2, 100);
+    
+    document.getElementById('indicateurTendance').textContent = tendance;
+    document.getElementById('indicateurTendance').className = `font-bold text-${couleurTendance}-500`;
+    document.getElementById('barreTendance').className = `bg-${couleurTendance}-500 h-2 rounded-full`;
+    document.getElementById('barreTendance').style.width = `${largeurTendance}%`;
+
+    // Consistance
+    const consistance = tauxReussite >= 60 ? 'Élevée' : tauxReussite >= 40 ? 'Moyenne' : 'Faible';
+    const couleurConsistance = tauxReussite >= 60 ? 'green' : tauxReussite >= 40 ? 'yellow' : 'red';
+    
+    document.getElementById('indicateurConsistance').textContent = consistance;
+    document.getElementById('indicateurConsistance').className = `font-bold text-${couleurConsistance}-500`;
+    document.getElementById('barreConsistance').className = `bg-${couleurConsistance}-500 h-2 rounded-full`;
+    document.getElementById('barreConsistance').style.width = `${tauxReussite}%`;
+
+    // Risque
+    const risque = nbParis < 5 ? 'Élevé' : nbParis < 15 ? 'Moyen' : 'Faible';
+    const couleurRisque = nbParis < 5 ? 'red' : nbParis < 15 ? 'yellow' : 'green';
+    const largeurRisque = nbParis < 5 ? 80 : nbParis < 15 ? 50 : 20;
+    
+    document.getElementById('indicateurRisque').textContent = risque;
+    document.getElementById('indicateurRisque').className = `font-bold text-${couleurRisque}-500`;
+    document.getElementById('barreRisque').className = `bg-${couleurRisque}-500 h-2 rounded-full`;
+    document.getElementById('barreRisque').style.width = `${largeurRisque}%`;
+  }
+
+  // Créer le graphique
+  function creerGraphique() {
+    const { labels, soldeData } = preparerDonneesGraphique();
+    const ctx = document.getElementById('soldeChart').getContext('2d');
+
+    // Créer un dégradé pour la ligne
+    const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+    gradient.addColorStop(0, 'rgba(0, 255, 136, 0.4)');
+    gradient.addColorStop(1, 'rgba(0, 255, 136, 0.1)');
+
+    const data = {
+      labels: labels,
+      datasets: [{
+        label: 'Évolution du Solde',
+        data: soldeData,
+        borderColor: '#00ff88',
+        backgroundColor: gradient,
+        fill: true,
+        tension: isSmooth ? 0.4 : 0,
+        pointRadius: showPoints ? 5 : 0,
+        pointBackgroundColor: '#00ff88',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointHoverRadius: 8,
+        borderWidth: 3
+      }]
+    };
+
+    const config = {
+      type: 'line',
+      data: data,
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            labels: {
+              color: '#00ff88',
+              font: { size: 14, weight: 'bold' }
+            }
+          },
+          tooltip: {
+            mode: 'index',
+            intersect: false,
+            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+            titleColor: '#fff',
+            bodyColor: '#fff',
+            borderColor: 'rgba(0, 255, 136, 0.5)',
+            borderWidth: 1,
+            bodyFont: { size: 14 },
+            callbacks: {
+              label: function(context) {
+                return `Solde: ${context.parsed.y.toFixed(2)} f`;
+              }
+            }
+          }
+        },
+        interaction: {
+          mode: 'nearest',
+          axis: 'x',
+          intersect: false
+        },
+        scales: {
+          x: {
+            ticks: {
+              color: '#94a3b8',
+              maxRotation: 45
+            },
+            grid: {
+              color: 'rgba(255, 255, 255, 0.1)'
+            }
+          },
+          y: {
+            ticks: {
+              color: '#94a3b8',
+              callback: function(value) {
+                return value + ' f';
+              }
+            },
+            grid: {
+              color: 'rgba(255, 255, 255, 0.1)'
+            }
+          }
+        }
+      }
+    };
+
+    // Détruire l'ancien graphique s'il existe
+    if (chart) {
+      chart.destroy();
+    }
+
+    // Créer le nouveau graphique
+    chart = new Chart(ctx, config);
+  }
+
+  // Contrôles interactifs
+  document.getElementById('toggleSmooth').addEventListener('click', function() {
+    isSmooth = !isSmooth;
+    this.classList.toggle('bg-green-500');
+    this.innerHTML = isSmooth ? 
+      '<i data-lucide="zap" class="w-4 h-4"></i> Lissé' : 
+      '<i data-lucide="zap-off" class="w-4 h-4"></i> Lissage';
+    lucide.createIcons();
+    creerGraphique();
+  });
+
+  document.getElementById('togglePoints').addEventListener('click', function() {
+    showPoints = !showPoints;
+    this.classList.toggle('bg-green-500');
+    this.innerHTML = showPoints ? 
+      '<i data-lucide="circle" class="w-4 h-4"></i> Points' : 
+      '<i data-lucide="circle-off" class="w-4 h-4"></i> Points';
+    lucide.createIcons();
+    creerGraphique();
+  });
+
+  document.getElementById('exportChart').addEventListener('click', function() {
+    if (chart) {
+      const link = document.createElement('a');
+      link.download = 'graphique-solde.png';
+      link.href = chart.toBase64Image();
+      link.click();
+    }
+  });
+
+  // Initialisation
+  document.addEventListener('DOMContentLoaded', function() {
+    creerGraphique();
+    lucide.createIcons();
+    
+    // Mettre à jour la période affichée
+    if (paris.length > 0) {
+      document.getElementById('dateRange').textContent = `${paris.length} paris`;
+    }
+  });
+</script>
+
+</body>
+</html>

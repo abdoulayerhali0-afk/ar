@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historique des Transactions</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --secondary: #8b5cf6;
+      --success: #10b981;
+      --danger: #ef4444;
+      --dark: #0f172a;
+      --darker: #020617;
+      --card: #1e293b;
+    }
+    
+    body {
+      background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+    }
+    
+    .glass-effect {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .gradient-text {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .stats-card {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      transition: all 0.3s ease;
+    }
+    
+    .stats-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+    }
+    
+    .btn-danger {
+      background: linear-gradient(135deg, var(--danger) 0%, #dc2626 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-danger:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(239, 68, 68, 0.3);
+    }
+    
+    .transaction-row {
+      background: rgba(30, 41, 59, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      transition: all 0.3s ease;
+    }
+    
+    .transaction-row:hover {
+      background: rgba(30, 41, 59, 0.8);
+      transform: translateX(5px);
+    }
+    
+    .floating {
+      animation: floating 3s ease-in-out infinite;
+    }
+    
+    @keyframes floating {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+      100% { transform: translateY(0px); }
+    }
+    
+    .scroll-custom {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(99, 102, 241, 0.5) transparent;
+    }
+    
+    .scroll-custom::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .scroll-custom::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    
+    .scroll-custom::-webkit-scrollbar-thumb {
+      background-color: rgba(99, 102, 241, 0.5);
+      border-radius: 3px;
+    }
+    
+    .scroll-custom::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(99, 102, 241, 0.7);
+    }
+    
+    table {
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    
+    th {
+      background: linear-gradient(135deg, var(--card) 0%, #222 100%);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-4">
+
+<!-- Header -->
+<header class="glass-effect rounded-2xl p-6 mb-8 sticky top-4 z-50 shadow-xl">
+  <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+    <div class="flex items-center gap-4">
+      <div class="w-14 h-14 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 flex items-center justify-center floating">
+        <i data-lucide="file-text" class="text-white w-7 h-7"></i>
+      </div>
+      <div>
+        <h1 class="text-3xl font-bold gradient-text">Historique des Transactions</h1>
+        <p class="text-gray-400">Vue détaillée de toutes vos opérations financières</p>
+      </div>
+    </div>
+    
+    <div class="stats-card px-6 py-4 rounded-xl flex items-center gap-3 min-w-[200px]">
+      <div class="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center">
+        <i data-lucide="dollar-sign" class="w-5 h-5 text-indigo-400"></i>
+      </div>
+      <div>
+        <p class="text-gray-400 text-sm">Solde actuel</p>
+        <p id="solde" class="text-xl font-bold text-indigo-400">0 f</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Cartes de Statistiques -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+  <div class="stats-card p-6 rounded-2xl text-center">
+    <div class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-3">
+      <i data-lucide="trending-up" class="w-6 h-6 text-green-500"></i>
+    </div>
+    <h3 class="text-2xl font-bold text-green-500" id="totalRevenus">0 f</h3>
+    <p class="text-gray-400 text-sm">Total Revenus</p>
+  </div>
+  
+  <div class="stats-card p-6 rounded-2xl text-center">
+    <div class="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center mx-auto mb-3">
+      <i data-lucide="trending-down" class="w-6 h-6 text-red-500"></i>
+    </div>
+    <h3 class="text-2xl font-bold text-red-500" id="totalDepenses">0 f</h3>
+    <p class="text-gray-400 text-sm">Total Dépenses</p>
+  </div>
+  
+  <div class="stats-card p-6 rounded-2xl text-center">
+    <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center mx-auto mb-3">
+      <i data-lucide="hash" class="w-6 h-6 text-blue-500"></i>
+    </div>
+    <h3 class="text-2xl font-bold text-blue-500" id="totalTransactions">0</h3>
+    <p class="text-gray-400 text-sm">Transactions</p>
+  </div>
+  
+  <div class="stats-card p-6 rounded-2xl text-center">
+    <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center mx-auto mb-3">
+      <i data-lucide="calendar" class="w-6 h-6 text-purple-500"></i>
+    </div>
+    <h3 class="text-2xl font-bold text-purple-500" id="periode">0j</h3>
+    <p class="text-gray-400 text-sm">Période</p>
+  </div>
+</div>
+
+<main class="max-w-7xl mx-auto">
+  <!-- Tableau des Transactions -->
+  <section class="glass-effect rounded-2xl p-6">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h2 class="text-xl font-bold flex items-center gap-2">
+          <i data-lucide="list" class="w-5 h-5 text-indigo-500"></i>
+          Toutes les Transactions
+        </h2>
+        <p class="text-gray-400 text-sm mt-1">Historique complet de vos revenus et dépenses</p>
+      </div>
+      
+      <div class="flex gap-3">
+        <button id="filterBtn" class="glass-effect text-white px-4 py-2 rounded-xl font-bold flex items-center gap-2 text-sm border border-gray-700 hover:border-indigo-500 transition-colors">
+          <i data-lucide="filter" class="w-4 h-4"></i>
+          Filtrer
+        </button>
+        <button id="exportBtn" class="glass-effect text-white px-4 py-2 rounded-xl font-bold flex items-center gap-2 text-sm border border-gray-700 hover:border-green-500 transition-colors">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          Exporter
+        </button>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto scroll-custom">
+      <table class="w-full">
+        <thead>
+          <tr>
+            <th class="py-4 px-4 text-left">
+              <div class="flex items-center gap-2">
+                <i data-lucide="calendar" class="w-4 h-4"></i>
+                Date
+              </div>
+            </th>
+            <th class="py-4 px-4 text-left">
+              <div class="flex items-center gap-2">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+                Heure
+              </div>
+            </th>
+            <th class="py-4 px-4 text-left">
+              <div class="flex items-center gap-2">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+                Description
+              </div>
+            </th>
+            <th class="py-4 px-4 text-center">
+              <div class="flex items-center gap-2 justify-center">
+                <i data-lucide="dollar-sign" class="w-4 h-4"></i>
+                Montant
+              </div>
+            </th>
+            <th class="py-4 px-4 text-center">
+              <div class="flex items-center gap-2 justify-center">
+                <i data-lucide="tag" class="w-4 h-4"></i>
+                Type
+              </div>
+            </th>
+            <th class="py-4 px-4 text-center">
+              <div class="flex items-center gap-2 justify-center">
+                <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                Actions
+              </div>
+            </th>
+          </tr>
+        </thead>
+        <tbody id="tableBody" class="divide-y divide-gray-800"></tbody>
+      </table>
+      
+      <div id="emptyState" class="text-center py-12 hidden">
+        <i data-lucide="file-text" class="w-16 h-16 text-gray-600 mx-auto mb-4"></i>
+        <h3 class="text-lg font-bold text-gray-400 mb-2">Aucune transaction</h3>
+        <p class="text-gray-500">Commencez par ajouter vos premières transactions</p>
+        <button onclick="window.location.href='suivi.html'" class="btn-primary text-white px-6 py-3 rounded-xl font-bold mt-4 flex items-center gap-2 mx-auto">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          Ajouter une transaction
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Actions -->
+  <div class="flex flex-wrap gap-4 justify-center mt-8">
+    <button onclick="window.location.href='suivi.html'" class="btn-primary text-white px-8 py-4 rounded-xl font-bold flex items-center gap-3">
+      <i data-lucide="plus" class="w-5 h-5"></i>
+      Nouvelle Transaction
+    </button>
+    
+    <button onclick="window.location.href='graphisme.html'" class="glass-effect text-white px-8 py-4 rounded-xl font-bold flex items-center gap-3 border border-gray-700 hover:border-green-500 transition-colors">
+      <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+      Voir les Graphiques
+    </button>
+    
+    <button id="resetBtn" class="btn-danger text-white px-8 py-4 rounded-xl font-bold flex items-center gap-3">
+      <i data-lucide="trash-2" class="w-5 h-5"></i>
+      Tout Réinitialiser
+    </button>
+  </div>
+</main>
+
+<!-- Modal de Confirmation -->
+<div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50 p-4">
+  <div class="glass-effect p-6 rounded-2xl shadow-xl w-full max-w-md relative">
+    <h3 class="text-xl font-bold mb-4 text-center gradient-text">Confirmation</h3>
+    <p class="text-gray-300 text-center mb-6" id="confirmMessage">
+      Voulez-vous vraiment réinitialiser toutes les données ? Cette action est irréversible.
+    </p>
+    <div class="flex gap-3">
+      <button id="confirmReset" class="btn-danger text-white rounded-xl px-6 py-3 flex-1 font-bold">
+        Confirmer
+      </button>
+      <button id="cancelReset" class="glass-effect text-white rounded-xl px-6 py-3 flex-1 font-bold border border-gray-700">
+        Annuler
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  // Variables
+  let solde = parseFloat(localStorage.getItem("solde")) || 0;
+  const tableBody = document.getElementById("tableBody");
+  const emptyState = document.getElementById("emptyState");
+  const confirmModal = document.getElementById("confirmModal");
+
+  // Mettre à jour l'affichage du solde
+  function updateSoldeDisplay() {
+    document.getElementById("solde").textContent = solde.toFixed(2) + " f";
+  }
+
+  // Calculer et afficher les statistiques
+  function updateStats() {
+    const depenses = JSON.parse(localStorage.getItem("depenses")) || [];
+    const revenus = JSON.parse(localStorage.getItem("revenus")) || [];
+    
+    const totalRevenus = revenus.reduce((acc, r) => acc + parseFloat(r.montant), 0);
+    const totalDepenses = depenses.reduce((acc, d) => acc + parseFloat(d.montant), 0);
+    const totalTransactions = depenses.length + revenus.length;
+    
+    // Calcul de la période couverte
+    let dates = [];
+    depenses.forEach(d => dates.push(new Date(d.date || Date.now())));
+    revenus.forEach(r => dates.push(new Date(r.date || Date.now())));
+    
+    if (dates.length > 0) {
+      const minDate = new Date(Math.min(...dates));
+      const maxDate = new Date(Math.max(...dates));
+      const diffTime = Math.abs(maxDate - minDate);
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      document.getElementById("periode").textContent = diffDays + "j";
+    } else {
+      document.getElementById("periode").textContent = "0j";
+    }
+
+    document.getElementById("totalRevenus").textContent = totalRevenus.toFixed(2) + " f";
+    document.getElementById("totalDepenses").textContent = totalDepenses.toFixed(2) + " f";
+    document.getElementById("totalTransactions").textContent = totalTransactions;
+  }
+
+  // Afficher le tableau
+  function renderTable() {
+    tableBody.innerHTML = "";
+
+    const depenses = JSON.parse(localStorage.getItem("depenses")) || [];
+    const revenus = JSON.parse(localStorage.getItem("revenus")) || [];
+    const allTransactions = [];
+
+    // Préparer les données des dépenses
+    depenses.forEach(d => {
+      const dateObj = new Date(d.date || Date.now());
+      allTransactions.push({
+        date: dateObj.toLocaleDateString(),
+        jour: dateObj.toLocaleDateString('fr-FR', { weekday: 'long' }),
+        heure: dateObj.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+        desc: d.desc,
+        montant: parseFloat(d.montant),
+        type: "Dépense",
+        dateObj: dateObj,
+        originalData: d
+      });
+    });
+
+    // Préparer les données des revenus
+    revenus.forEach(r => {
+      const dateObj = new Date(r.date || Date.now());
+      allTransactions.push({
+        date: dateObj.toLocaleDateString(),
+        jour: dateObj.toLocaleDateString('fr-FR', { weekday: 'long' }),
+        heure: dateObj.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+        desc: r.desc,
+        montant: parseFloat(r.montant),
+        type: "Revenu",
+        dateObj: dateObj,
+        originalData: r
+      });
+    });
+
+    // Trier par date/heure descendante
+    allTransactions.sort((a, b) => b.dateObj - a.dateObj);
+
+    // Afficher ou masquer l'état vide
+    if (allTransactions.length === 0) {
+      emptyState.classList.remove("hidden");
+      return;
+    }
+    
+    emptyState.classList.add("hidden");
+
+    // Ajouter les lignes au tableau
+    allTransactions.forEach((t, index) => {
+      const tr = document.createElement("tr");
+      tr.className = "transaction-row";
+      tr.innerHTML = `
+        <td class="py-4 px-4">
+          <div class="font-medium">${t.date}</div>
+          <div class="text-xs text-gray-400 capitalize">${t.jour}</div>
+        </td>
+        <td class="py-4 px-4">
+          <div class="flex items-center gap-2">
+            <i data-lucide="clock" class="w-4 h-4 text-gray-400"></i>
+            ${t.heure}
+          </div>
+        </td>
+        <td class="py-4 px-4">
+          <div class="font-medium">${t.desc}</div>
+        </td>
+        <td class="py-4 px-4 text-center">
+          <div class="flex items-center justify-center gap-1 ${t.type === "Dépense" ? "text-red-500" : "text-green-500"}">
+            <i data-lucide="${t.type === "Dépense" ? "minus" : "plus"}" class="w-4 h-4"></i>
+            <span class="font-bold">${t.montant.toFixed(2)} f</span>
+          </div>
+        </td>
+        <td class="py-4 px-4 text-center">
+          <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${
+            t.type === "Dépense" 
+              ? "bg-red-500/20 text-red-400 border border-red-500/30" 
+              : "bg-green-500/20 text-green-400 border border-green-500/30"
+          }">
+            <i data-lucide="${t.type === "Dépense" ? "trending-down" : "trending-up"}" class="w-3 h-3"></i>
+            ${t.type}
+          </span>
+        </td>
+        <td class="py-4 px-4 text-center">
+          <button onclick="supprimerTransaction(${index}, '${t.type}')" class="text-gray-400 hover:text-red-500 transition-colors">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </td>
+      `;
+      tableBody.appendChild(tr);
+    });
+
+    lucide.createIcons();
+    updateStats();
+    
+    // Recalculer le solde
+    const totalDep = depenses.reduce((acc, d) => acc + parseFloat(d.montant), 0);
+    const totalRev = revenus.reduce((acc, r) => acc + parseFloat(r.montant), 0);
+    solde = totalRev - totalDep;
+    updateSoldeDisplay();
+  }
+
+  // Fonction pour supprimer une transaction
+  window.supprimerTransaction = function(index, type) {
+    if (confirm(`Voulez-vous vraiment supprimer cette ${type.toLowerCase()} ?`)) {
+      let depenses = JSON.parse(localStorage.getItem("depenses")) || [];
+      let revenus = JSON.parse(localStorage.getItem("revenus")) || [];
+      
+      if (type === "Dépense") {
+        depenses.splice(index, 1);
+        localStorage.setItem("depenses", JSON.stringify(depenses));
+      } else {
+        revenus.splice(index, 1);
+        localStorage.setItem("revenus", JSON.stringify(revenus));
+      }
+      
+      renderTable();
+    }
+  };
+
+  // Bouton de réinitialisation
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    confirmModal.classList.remove("hidden");
+  });
+
+  document.getElementById("confirmReset").addEventListener("click", () => {
+    // Réinitialiser toutes les données
+    localStorage.setItem("solde", "0");
+    localStorage.removeItem("depenses");
+    localStorage.removeItem("revenus");
+    localStorage.removeItem("graphData");
+    
+    confirmModal.classList.add("hidden");
+    renderTable();
+  });
+
+  document.getElementById("cancelReset").addEventListener("click", () => {
+    confirmModal.classList.add("hidden");
+  });
+
+  confirmModal.addEventListener("click", e => {
+    if (e.target === confirmModal) {
+      confirmModal.classList.add("hidden");
+    }
+  });
+
+  // Bouton d'export
+  document.getElementById("exportBtn").addEventListener("click", () => {
+    const depenses = JSON.parse(localStorage.getItem("depenses")) || [];
+    const revenus = JSON.parse(localStorage.getItem("revenus")) || [];
+    
+    const data = {
+      depenses,
+      revenus,
+      solde,
+      exportDate: new Date().toISOString(),
+      totalTransactions: depenses.length + revenus.length
+    };
+    
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `export-transactions-${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  // Initialisation
+  document.addEventListener('DOMContentLoaded', function() {
+    updateSoldeDisplay();
+    renderTable();
+    lucide.createIcons();
+  });
+</script>
+
+</body>
+</html>
